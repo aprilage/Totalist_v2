@@ -15,8 +15,18 @@ exports.registerUser = async (req, res) => {
       lastName,
     });
     const token = jwt.sign({ id: user.id }, process.env.SECRET);
-    res.json({ token, loggedIn: true });
+    res.json({
+      token,
+      loggedIn: true,
+      user: {
+        id: user.id,
+        firstName: user.firstName,
+        lastName: user.lastName,
+        email: user.email
+      },
+    });
   } catch (error) {
+    console.error(error);
     console.error(error.errors[0].message);
     return res.status(422).send(error.errors[0].message);
   }
@@ -27,7 +37,7 @@ exports.loginUser = async (req, res) => {
   if (!email || !password) {
     res.status(422).send({ error: 'You need an email and password' });
   }
-  
+
   try {
     const [user] = await User.findAll({
       where: {
@@ -35,15 +45,24 @@ exports.loginUser = async (req, res) => {
         email,
       },
     });
-    
+
     const match = await bcrypt.compare(password, user.password);
     if (!match) {
       res.status(401).send({ error: 'Unauthorized' });
     }
     const token = jwt.sign({ id: user.id }, process.env.SECRET);
-    res.json({ token, loggedIn: true, user });
+    res.json({
+      token,
+      loggedIn: true,
+      user: {
+        id: user.id,
+        firstName: user.firstName,
+        lastName: user.lastName,
+        email: user.email
+      },
+    });
   } catch (error) {
-    
+
     console.log('ERROR >>>', error);
   }
 };

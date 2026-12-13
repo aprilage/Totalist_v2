@@ -13,4 +13,3 @@ This version has a backend built with Express and a MySQL database which allows 
 * MySQL
 
 
-
