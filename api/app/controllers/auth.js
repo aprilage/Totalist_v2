@@ -2,12 +2,13 @@ const jwt = require('jsonwebtoken');
 const bcrypt = require('bcrypt');
 const saltRounds = 10; //sets the intensity of the encoding
 const { User } = require('../models');
+const { ValidationError } = require('sequelize');
 
 exports.registerUser = async (req, res) => {
   const { email, password, firstName, lastName } = req.body;
-  const hash = await bcrypt.hash(password, saltRounds);
 
   try {
+    const hash = await bcrypt.hash(password, saltRounds);
     const user = await User.create({
       email,
       password: hash,
@@ -15,20 +16,24 @@ exports.registerUser = async (req, res) => {
       lastName,
     });
     const token = jwt.sign({ id: user.id }, process.env.SECRET);
-    res.json({
+    return res.json({
       token,
       loggedIn: true,
       user: {
         id: user.id,
         firstName: user.firstName,
         lastName: user.lastName,
-        email: user.email
+        email: user.email,
       },
     });
   } catch (error) {
+    // user error
+    if (error instanceof ValidationError) {
+      return res.status(422).send(error.errors[0].message);
+    }
+    // server error
     console.error(error);
-    console.error(error.errors[0].message);
-    return res.status(422).send(error.errors[0].message);
+    return res.status(500).send('Something went wrong. Please try again later.');
   }
 };
 
