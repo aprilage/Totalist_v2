@@ -15,9 +15,9 @@ This version has a backend built with Express and a MySQL database which allows 
 ## How to Run on Your Machine
 
 ### Prerequisites
-- Tested on Node 26. On Node 17 or newer, add NODE_OPTIONS=--openssl-legacy-provider to .env. The Node version will be decided in #9.
+- Tested on Node 26. On Node 17 or newer, add `NODE_OPTIONS=--openssl-legacy-provider` to `.env`. The Node version will be decided in [#9](https://github.com/aprilage/Totalist_v2/issues/9).
 - Git
-- MySQL
+- MySQL, installed and running. Full setup steps are coming in [#12](https://github.com/aprilage/Totalist_v2/issues/12).
 
 ### 1. Clone the repository
 ```bash
@@ -36,26 +36,36 @@ npm install --prefix reactjs
 ```bash
 touch .env
 ```
-Update any required secrets or local database URLs in `.env`.
+Add these variables to `.env`, one per line, such as `SECRET=your-long-random-value`.
 | Variable | Required? | Default | What it does |
 |---|---|---|---|
 | `SECRET` | Yes | none | Secret string used to sign and check login tokens. Use a long random value, and never commit it. |
 | `NODE_ENV` | No | development | Which mode the API runs in, such as development or production. The API uses it to choose its settings and Sequelize uses it to pick which database configuration to use. |
 
+Do not set `PORT` in `.env`. Both the API and the React dev server read it, so they would try to use the same port. The defaults work: React runs on 3000 and the API on 3001. See [#21](https://github.com/aprilage/Totalist_v2/issues/21).
+
 ### 4. Set up the database
+First, set the MySQL `username`, `password` and `host` for your machine in the `development` section of `api/db/config.json`.
+
+Then run these from the `api` folder:
 ```bash
-cd api/
-sequelize-cli db:create
-sequelize-cli db:migrate
+cd api
+npx sequelize-cli db:create
+npx sequelize-cli db:migrate
 ```
 
 Optional: seed the database with sample data
 ```bash
-sequelize-cli db:seed:all
+npx sequelize-cli db:seed:all
 ```
 
+Go back to the project root before the next step:
+```bash
+cd ..
+```
 
 ### 5. Start the app
+From the project root:
 ```bash
 npm run dev
 ```
