@@ -40,7 +40,7 @@ exports.registerUser = async (req, res) => {
 exports.loginUser = async (req, res) => {
   const { email, password } = req.body;
   if (!email || !password) {
-    res.status(422).send({ error: 'You need an email and password' });
+    return res.status(422).send({ error: 'You need an email and password' });
   }
 
   try {
@@ -50,10 +50,13 @@ exports.loginUser = async (req, res) => {
         email,
       },
     });
+    if (!user) {
+      return res.status(401).send({ error: 'Unauthorized' });
+    }
 
     const match = await bcrypt.compare(password, user.password);
     if (!match) {
-      res.status(401).send({ error: 'Unauthorized' });
+      return res.status(401).send({ error: 'Unauthorized' });
     }
     const token = jwt.sign({ id: user.id }, process.env.SECRET);
     res.json({
@@ -67,7 +70,7 @@ exports.loginUser = async (req, res) => {
       },
     });
   } catch (error) {
-
-    console.log('ERROR >>>', error);
+    console.error(error);
+    return res.status(500).send('Something went wrong. Please try again later.');
   }
 };
