@@ -30,6 +30,7 @@ const styles = {
 function Profile() {
   const {
     auth: { user },
+    setAuth
   } = useAuth();
   const [currentUser, setCurrentUser] = useState({});
 
@@ -37,13 +38,14 @@ function Profile() {
   useEffect(() => {
     async function fetchUserDetails() {
       const response = await axiosWithToken.get(`/users/${user.id}`);
-      debugger;
       setCurrentUser(response);
     }
     fetchUserDetails();
   }, [user.id]);
 
   function handleSignOut() {
+    console.log("signing out")
+    setAuth({});
     localStorage.clear();
     setCurrentUser({});
     navigate('/', { replace: true });

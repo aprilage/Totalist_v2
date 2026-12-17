@@ -62,12 +62,15 @@ function RegistrationPage() {
           password,
         },
         {
-          headers: {'Content-Type': 'application/json'},
+          headers: { 'Content-Type': 'application/json' },
           withCredentials: true
         },
       );
+      const user = response?.data?.user;
       const token = response?.data?.token;
-      setAuth({ email, password, token });
+      localStorage.setItem('storedToken', token);
+      localStorage.setItem('user', JSON.stringify(user));
+      setAuth({ user, token });
       if (response.data.loggedIn) {
         setSuccess(true);
         // TODO: update global state, go to homepage
@@ -80,85 +83,85 @@ function RegistrationPage() {
   return (
     <div style={styles.container}>
       <div style={styles.wrapper}>
-      {success ? (
-        <section>
-          <h1>Registration successful. You are logged in!</h1>
-          <p>
-            <Link to="/">Home</Link>
-          </p>
-        </section>
-      ) : (
-        <section>
-          <h1 style={styles.pageTitle}>Register</h1>
-          <Form onSubmit={handleSubmit}>
-            <FloatingLabel
-              controlId="firstName"
-              label="First name"
-              className="mb-3"
-            >
-              <Form.Control
-                type="text"
-                ref={userRef}
-                placeholder="Jane"
-                name="firstName"
-                onChange={(e) => setFirstName(e.target.value)}
-                value={firstName}
-                required
-              />
-            </FloatingLabel>
-            <FloatingLabel
-              controlId="lastName"
-              label="Last name"
-              className="mb-3"
-            >
-              <Form.Control
-                type="text"
-                placeholder="Doe"
-                name="lastName"
-                onChange={(e) => setLastName(e.target.value)}
-                value={lastName}
-                required
-              />
-            </FloatingLabel>
-            <FloatingLabel
-              controlId="floatingInput"
-              label="Email address"
-              className="mb-3"
-            >
-              <Form.Control
-                type="email"
-                placeholder="name@example.com"
-                name="email"
-                onChange={(e) => setEmail(e.target.value)}
-                value={email}
-                required
-              />
-            </FloatingLabel>
-            <FloatingLabel
-              controlId="floatingPassword"
-              label="Password"
-              className="mb-3"
-            >
-              <Form.Control
-                type="password"
-                placeholder="Password"
-                name="password"
-                onChange={(e) => setPassword(e.target.value)}
-                value={password}
-                required
-              />
-            </FloatingLabel>
-            <div style={styles.formFooter}>
-            <Button style={styles.submitButton} variant="dark" type="submit">
-              Submit
-            </Button>
-            <Button variant="light">
-            <Link style={styles.link} to="/">Cancel</Link>
-            </Button>
-            </div>
-          </Form>
-        </section>
-      )}
+        {success ? (
+          <section>
+            <h1>Registration successful. You are logged in!</h1>
+            <p>
+              <Link to="/">Home</Link>
+            </p>
+          </section>
+        ) : (
+          <section>
+            <h1 style={styles.pageTitle}>Register</h1>
+            <Form onSubmit={handleSubmit}>
+              <FloatingLabel
+                controlId="firstName"
+                label="First name"
+                className="mb-3"
+              >
+                <Form.Control
+                  type="text"
+                  ref={userRef}
+                  placeholder="Jane"
+                  name="firstName"
+                  onChange={(e) => setFirstName(e.target.value)}
+                  value={firstName}
+                  required
+                />
+              </FloatingLabel>
+              <FloatingLabel
+                controlId="lastName"
+                label="Last name"
+                className="mb-3"
+              >
+                <Form.Control
+                  type="text"
+                  placeholder="Doe"
+                  name="lastName"
+                  onChange={(e) => setLastName(e.target.value)}
+                  value={lastName}
+                  required
+                />
+              </FloatingLabel>
+              <FloatingLabel
+                controlId="floatingInput"
+                label="Email address"
+                className="mb-3"
+              >
+                <Form.Control
+                  type="email"
+                  placeholder="name@example.com"
+                  name="email"
+                  onChange={(e) => setEmail(e.target.value)}
+                  value={email}
+                  required
+                />
+              </FloatingLabel>
+              <FloatingLabel
+                controlId="floatingPassword"
+                label="Password"
+                className="mb-3"
+              >
+                <Form.Control
+                  type="password"
+                  placeholder="Password"
+                  name="password"
+                  onChange={(e) => setPassword(e.target.value)}
+                  value={password}
+                  required
+                />
+              </FloatingLabel>
+              <div style={styles.formFooter}>
+                <Button style={styles.submitButton} variant="dark" type="submit">
+                  Submit
+                </Button>
+                <Button variant="light">
+                  <Link style={styles.link} to="/">Cancel</Link>
+                </Button>
+              </div>
+            </Form>
+          </section>
+        )}
       </div>
     </div>
   );

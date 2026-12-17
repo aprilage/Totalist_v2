@@ -1,20 +1,20 @@
 'use strict';
 
 module.exports = {
-  async up (queryInterface, Sequelize) {
+  async up(queryInterface, Sequelize) {
     // set delete to cascade so that when a user wants to delete a list, the items are also deleted
-    queryInterface.changeColumn('Items', 'shoppingListId', {
+    await queryInterface.changeColumn('Items', 'shoppingListId', {
       allowNull: false,
-        type: Sequelize.UUID,
-        defaultValue: Sequelize.UUIDV4,
+      type: Sequelize.UUID,
+      defaultValue: Sequelize.UUIDV4,
       onDelete: 'CASCADE',
       references: {
         model: 'ShoppingLists',
         key: 'id'
       },
     });
-   // set delete to cascade so that when a user wants to delete their account, the lists and items are also deleted
-    queryInterface.changeColumn('ShoppingLists', 'userId', {
+    // set delete to cascade so that when a user wants to delete their account, the lists and items are also deleted
+    await queryInterface.changeColumn('ShoppingLists', 'userId', {
       allowNull: false,
       type: Sequelize.UUID,
       defaultValue: Sequelize.UUIDV4,
@@ -25,11 +25,11 @@ module.exports = {
         onDelete: 'SET NULL'
 
       },
-    } )
+    })
   },
 
-  async down (queryInterface, Sequelize) {
+  async down(queryInterface, Sequelize) {
     queryInterface.removeColumn('Items', 'shoppingListId')
-    queryInterface.removeColumn('ShoppingLists', 'userId' )
+    queryInterface.removeColumn('ShoppingLists', 'userId')
   }
 };

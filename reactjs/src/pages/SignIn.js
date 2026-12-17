@@ -82,7 +82,6 @@ function SignIn() {
   }, []);
   const handleSubmit = async (e) => {
     e.preventDefault();
-    console.log(email, password);
     try {
       const response = await axios.post(
         '/auth/login',
@@ -94,7 +93,7 @@ function SignIn() {
       localStorage.setItem('user', JSON.stringify(user));
       setAuth({ token, user })
       if (response.data.loggedIn) {
-        navigate('/', {replace: false});
+        navigate('/', { replace: false });
       } else {
         return;
       }
@@ -114,57 +113,57 @@ function SignIn() {
 
   return (
     <>
-        <div style={styles.container}>
-          <div style={styles.wrapper}>
-            <p
-              ref={errRef}
-              style={errMsg ? styles.errormsg : styles.offscreen}
-              aria-live="assertive"
-            >
-              {errMsg}
-            </p>
-            <h1 style={styles.pageTitle}>Sign In</h1>
-            <form onSubmit={handleSubmit}>
-              <div style={styles.form}>
-                <label
-                  htmlFor="emailInput"
-                  label="Email address"
-                  className="mb-3"
-                >
-                  <input
-                    style={styles.input}
-                    type="email"
-                    id="emailInput"
-                    ref={userRef}
-                    placeholder="name@example.com"
-                    onChange={(e) => setEmail(e.target.value)}
-                    value={email}
-                    required
-                  />
-                </label>
-                <label
-                  htmlFor="passwordInput"
-                  label="Password"
-                  className="mb-3"
-                >
-                  <input
-                    style={styles.input}
-                    type="password"
-                    id="passwordInput"
-                    placeholder="Password"
-                    onChange={(e) => setPassword(e.target.value)}
-                    value={password}
-                    required
-                  />
-                </label>
-              </div>
+      <div style={styles.container}>
+        <div style={styles.wrapper}>
+          <p
+            ref={errRef}
+            style={errMsg ? styles.errormsg : styles.offscreen}
+            aria-live="assertive"
+          >
+            {errMsg}
+          </p>
+          <h1 style={styles.pageTitle}>Sign In</h1>
+          <form onSubmit={handleSubmit}>
+            <div style={styles.form}>
+              <label
+                htmlFor="emailInput"
+                label="Email address"
+                className="mb-3"
+              >
+                <input
+                  style={styles.input}
+                  type="email"
+                  id="emailInput"
+                  ref={userRef}
+                  placeholder="name@example.com"
+                  onChange={(e) => setEmail(e.target.value)}
+                  value={email}
+                  required
+                />
+              </label>
+              <label
+                htmlFor="passwordInput"
+                label="Password"
+                className="mb-3"
+              >
+                <input
+                  style={styles.input}
+                  type="password"
+                  id="passwordInput"
+                  placeholder="Password"
+                  onChange={(e) => setPassword(e.target.value)}
+                  value={password}
+                  required
+                />
+              </label>
+            </div>
 
-              <Button style={styles.submitButton} variant="dark" type="submit">
-                <BsArrowRight size={30} />
-              </Button>
-            </form>
-          </div>
+            <Button style={styles.submitButton} variant="dark" type="submit">
+              <BsArrowRight size={30} />
+            </Button>
+          </form>
         </div>
+      </div>
     </>
   );
 }

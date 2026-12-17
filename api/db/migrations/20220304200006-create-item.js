@@ -24,6 +24,7 @@ module.exports = {
       isComplete: {
         type: Sequelize.BOOLEAN
       },
+      shoppingListId: { type: Sequelize.UUID },
       createdAt: {
         allowNull: false,
         type: Sequelize.DATE
