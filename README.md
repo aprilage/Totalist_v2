@@ -33,7 +33,7 @@ npm install --prefix reactjs
 
 ### 3. Configure environment variables
 ```bash
-cp .env.example .env
+touch .env
 ```
 Update any required secrets or local database URLs in `.env`.
 | Variable | Required? | Default | What it does |
