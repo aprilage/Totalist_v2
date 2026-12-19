@@ -2,7 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { NavDropdown } from 'react-bootstrap';
 import Button from 'react-bootstrap/Button'
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import axiosWithToken from '../API'
 
 const styles = {
@@ -20,18 +20,18 @@ const styles = {
 function ListMenu({ shoppingListId }) {
   const params = useParams();
   const navigate = useNavigate();
-  function handleDeleteList() {
-    // open the edit title form
+  const location = useLocation();
+  async function handleDeleteList() {
     if (window.confirm('Are you sure you want to delete this list? This cannot be undone.')) {
       try {
-        axiosWithToken(`/shoppinglists/${shoppingListId}`, {
+        await axiosWithToken(`/shoppinglists/${shoppingListId}`, {
           method: 'DELETE'
         })
-        debugger
-        navigate(`/home`, {replace: true})
-        
-      } catch(err) {
+        navigate('/', { replace: true, state: { message: 'List deleted' } })
+      } catch (err) {
         console.log(err)
+        const text = err.response?.data?.message || 'Something went wrong. Please try again.';
+        navigate(location.pathname, { replace: true, state: { message: text } })
       }
     } else {
       return;
@@ -55,4 +55,3 @@ function ListMenu({ shoppingListId }) {
 }
 
 export default ListMenu;
- 
