@@ -1,9 +1,8 @@
 import React, { useRef, useState, useEffect } from 'react';
-import useAuth from '../hooks/useAuth';
 import Button from 'react-bootstrap/Button';
 import { BsArrowRight } from 'react-icons/bs';
-import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
+import useAuthSuccess from '../hooks/useAuthSuccess';
 
 
 const styles = {
@@ -69,13 +68,12 @@ const styles = {
 };
 
 function SignIn() {
-  const { setAuth } = useAuth();
   const userRef = useRef();
   const errRef = useRef();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [errMsg, setErrMsg] = useState('');
-  const navigate = useNavigate();
+  const onAuthSuccess = useAuthSuccess();
 
   useEffect(() => {
     userRef.current.focus();
@@ -87,16 +85,8 @@ function SignIn() {
         '/auth/login',
         { email, password },
       );
-      let token = response?.data?.token;
-      let user = response?.data?.user
-      localStorage.setItem('storedToken', token);
-      localStorage.setItem('user', JSON.stringify(user));
-      setAuth({ token, user })
-      if (response.data.loggedIn) {
-        navigate('/', { replace: false });
-      } else {
-        return;
-      }
+      onAuthSuccess(response, "Welcome back!");
+
     } catch (err) {
       if (!err?.response) {
         setErrMsg('No Server Response');
