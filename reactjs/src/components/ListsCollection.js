@@ -24,24 +24,46 @@ const styles = {
     alignItems: 'center',
     flexDirection: 'column',
   },
+  errormsg: {
+    backgroundColor: 'pink',
+    color: 'red',
+    fontWeight: 'bold',
+    padding: '0.5rem',
+    marginBottom: '0.5rem',
+  },
+  offscreen: {
+    display: 'none',
+  },
 };
 
 function ListsCollection() {
+  const [error, setError] = useState('');
   const [listCollection, setListCollection] = useState([]);
   const {
     auth: { user },
   } = useContext(AuthContext);
   useEffect(() => {
     async function fetchLists() {
-      const shoppingLists = await axiosWithToken(`/shoppinglists`);
-      setListCollection(shoppingLists);
+      try {
+        const shoppingLists = await axiosWithToken(`/shoppinglists`);
+        setListCollection(shoppingLists);
+      } catch (err) {
+        const text = err.response?.data?.error || 'Something went wrong. Please try again.';
+        setError(text);
+      }
     }
     fetchLists();
   }, [user.id]);
 
   return (
     <>
-      {!listCollection.length === 0 ? (
+      <p
+        style={error ? styles.errormsg : styles.offscreen}
+        aria-live="assertive"
+      >
+        {error}
+      </p>
+      {listCollection.length === 0 && !error ? (
         <section style={styles.container}>
           <h3>Click below to start adding lists.</h3>
         </section>

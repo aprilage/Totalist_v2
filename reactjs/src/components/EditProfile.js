@@ -42,7 +42,7 @@ function EditProfile() {
       })
       navigate(`/profile`, { replace: true, state: { message: "Profile updated." } });
     } catch (err) {
-      const text = err.response?.data?.message || 'Something went wrong. Please try again.';
+      const text = err.response?.data?.error || 'Something went wrong. Please try again.';
       navigate(location.pathname, { replace: true, state: { message: text } });
     }
   }

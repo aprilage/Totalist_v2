@@ -30,7 +30,7 @@ function ListMenu({ shoppingListId }) {
         navigate('/', { replace: true, state: { message: 'List deleted' } })
       } catch (err) {
         console.log(err)
-        const text = err.response?.data?.message || 'Something went wrong. Please try again.';
+        const text = err.response?.data?.error || 'Something went wrong. Please try again.';
         navigate(location.pathname, { replace: true, state: { message: text } })
       }
     } else {
