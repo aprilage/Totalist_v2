@@ -1,32 +1,32 @@
 const jwt = require('jsonwebtoken');
 const { User } = require('../models');
+const { ConnectionError } = require('sequelize');
 
-module.exports = (req, res, next) => {
+module.exports = async (req, res, next) => {
     const { authorization } = req.headers;
     if (!authorization) {
-        return res.status(401).send({ error: 'You must be logged in'})
+        return res.status(401).send({ error: 'You must be logged in' })
     }
     const token = authorization.replace('Bearer ', '');
-    
+    let user;
     try {
-        jwt.verify(token, process.env.SECRET, async (err, payload) =>{
-            if (err) {
-                return res.status(401).send({ error: 'You must be logged in' });
-            }
-            const { id } = payload;
-            console.log('Attempting to verify', id);
-            const user = await User.findByPk(id);
-            if (!user) {
-                return res.status(401).send({ error: 'Account deactivated.' });
-            }
-            req.user = user;
-            
-            next();
-            
-        })
+        const payload = jwt.verify(token, process.env.SECRET);
+        const { id } = payload;
+        user = await User.findByPk(id);
     } catch (err) {
-        console.log(err)
-        return res.status(500).send({ error: 'Auth error occurred.' });
+        if (err instanceof jwt.JsonWebTokenError) {
+            return res.status(401).send({ error: 'Unauthorized. Please log in again.' });
+        }
+        if (err instanceof ConnectionError) {
+            console.error(err.message)
+            return res.status(503).send({ error: 'Service unavailable.' });
+        }
+        console.error(err)
+        return res.status(500).send({ error: 'Something went wrong.' });
     }
-    
+    if (!user) {
+        return res.status(401).send({ error: 'Account not active.' });
+    }
+    req.user = user;
+    next();
 }
