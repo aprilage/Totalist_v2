@@ -19,9 +19,9 @@ exports.getOneById = async (req, res) => {
     const { id } = req.params;
     // search the item model for the list item
     const item = await Item.findByPk(id);
-    if(!item) {
+    if (!item) {
         // return not found code 404
-        res.sendStatus(404);
+        res.status(404).send({ error: 'Item not found.' });
         return;
     }
     // if the list items is found send it back
@@ -31,9 +31,9 @@ exports.getOneById = async (req, res) => {
 // add a new list item
 exports.createItem = async (req, res) => {
     // get the name and cost from the request body
-    const { name, costPerItem, quantity, isComplete, shoppingListId, store} = req.body;
+    const { name, costPerItem, quantity, isComplete, shoppingListId, store } = req.body;
     // create the new item and save the new id
-    const id = await Item.create({ name, costPerItem, quantity,isComplete, shoppingListId, store });
+    const id = await Item.create({ name, costPerItem, quantity, isComplete, shoppingListId, store });
     console.log(id)
     // send the new id back to the request
     res.json({ id });
@@ -44,11 +44,11 @@ exports.updateItem = async (req, res) => {
     // get the id from the route params
     const { id } = req.params;
     // try {
-        // update the list item with any data form the req.body and the id
+    // update the list item with any data form the req.body and the id
     const { updateItem } = await Item.update(req.body, {
         where: { id }
     });
-    
+
     // respond with the updated list item
     res.json(updateItem)
     // } catch (e) {
@@ -58,9 +58,9 @@ exports.updateItem = async (req, res) => {
     //         const errors = er.map((err) => err.message);
     //         res.status(400).json({ errors })
     //     }
-        
+
     // }
-    
+
 }
 
 // delete a list item

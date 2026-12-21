@@ -1,5 +1,6 @@
 // load in the models
 const { User, ShoppingList, Item } = require('../models');
+const { ValidationError } = require('sequelize');
 
 exports.getUsers = async (req, res) => {
   // run the find all function on the model
@@ -11,14 +12,13 @@ exports.getUsers = async (req, res) => {
 
 
 exports.getOneById = async (req, res) => {
-  console.log(req)
   const { id } = req.user;
   const user = await User.findByPk(id, {
     include: [{ model: ShoppingList, include: [Item] }],
   });
   if (!user) {
     // return a not found code
-    res.sendStatus(404);
+    res.status(404).send({ error: 'User not found.' });
     return;
   }
   // if the user is found, send it back
@@ -39,10 +39,20 @@ exports.updateUser = async (req, res) => {
   // get the user id from params
   const { id } = req.params;
 
-  let updateUser = await User.update(req.body, {
-    where: { id },
-  });
-  res.json(updateUser);
+  try {
+    const updateUser = await User.update(req.body, {
+      where: { id },
+    });
+    res.json(updateUser);
+  } catch (error) {
+    // user error
+    if (error instanceof ValidationError) {
+      return res.status(422).send({ error: error.errors[0].message });
+    }
+    // server error
+    console.error(error);
+    return res.status(500).send({ error: 'Something went wrong. Please try again later.' });
+  }
 };
 
 // delete user account

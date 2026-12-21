@@ -14,7 +14,9 @@
     "test": "echo \"Error: no test specified\" && exit 1",
     "start": "concurrently \"npm start --prefix api\" \"cd reactjs && npm start\"",
     "dev": "env-cmd -f .env concurrently --kill-others-on-fail \"cd reactjs && npm start\" \" npm run api\"",
-    "api": "cd api; node server.js"
+    "api": "cd api; node server.js",
+    "dev:web": "env-cmd -f .env sh -c \"cd reactjs && npm start\"",
+    "dev:api": "env-cmd -f .env npm run api"
   },
   "repository": {
     "type": "git",

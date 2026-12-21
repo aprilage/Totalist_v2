@@ -5,6 +5,8 @@ import ListGroup from 'react-bootstrap/ListGroup';
 import Button from 'react-bootstrap/Button';
 import { Link } from 'react-router-dom';
 import axiosWithToken from '../API';
+import getErrorMessage from '../utils/getErrorMessage';
+import ErrorMessage from './ErrorMessage';
 
 const styles = {
   button: {
@@ -24,20 +26,10 @@ const styles = {
     alignItems: 'center',
     flexDirection: 'column',
   },
-  errormsg: {
-    backgroundColor: 'pink',
-    color: 'red',
-    fontWeight: 'bold',
-    padding: '0.5rem',
-    marginBottom: '0.5rem',
-  },
-  offscreen: {
-    display: 'none',
-  },
 };
 
 function ListsCollection() {
-  const [error, setError] = useState('');
+  const [errorMsg, setErrorMsg] = useState('');
   const [listCollection, setListCollection] = useState([]);
   const {
     auth: { user },
@@ -48,8 +40,7 @@ function ListsCollection() {
         const shoppingLists = await axiosWithToken(`/shoppinglists`);
         setListCollection(shoppingLists);
       } catch (err) {
-        const text = err.response?.data?.error || 'Something went wrong. Please try again.';
-        setError(text);
+        setErrorMsg(getErrorMessage(err));
       }
     }
     fetchLists();
@@ -57,13 +48,8 @@ function ListsCollection() {
 
   return (
     <>
-      <p
-        style={error ? styles.errormsg : styles.offscreen}
-        aria-live="assertive"
-      >
-        {error}
-      </p>
-      {listCollection.length === 0 && !error ? (
+      {errorMsg && <ErrorMessage message={errorMsg} />}
+      {listCollection.length === 0 && !errorMsg ? (
         <section style={styles.container}>
           <h3>Click below to start adding lists.</h3>
         </section>
