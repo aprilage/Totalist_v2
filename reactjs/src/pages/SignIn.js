@@ -3,6 +3,8 @@ import Button from 'react-bootstrap/Button';
 import { BsArrowRight } from 'react-icons/bs';
 import axios from 'axios';
 import useAuthSuccess from '../hooks/useAuthSuccess';
+import getErrorMessage from '../utils/getErrorMessage';
+import ErrorMessage from '../components/ErrorMessage';
 
 
 const styles = {
@@ -43,16 +45,6 @@ const styles = {
     textDecoration: 'none',
     color: 'white',
   },
-  errormsg: {
-    backgroundColor: 'pink',
-    color: 'red',
-    fontWeight: 'bold',
-    padding: '0.5rem',
-    marginBottom: '0.5rem',
-  },
-  offscreen: {
-    display: 'none',
-  },
   form: {
     display: 'flex',
     flexDirection: 'column',
@@ -69,10 +61,9 @@ const styles = {
 
 function SignIn() {
   const userRef = useRef();
-  const errRef = useRef();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [errMsg, setErrMsg] = useState('');
+  const [errorMsg, setErrorMsg] = useState('');
   const onAuthSuccess = useAuthSuccess();
 
   useEffect(() => {
@@ -88,30 +79,15 @@ function SignIn() {
       onAuthSuccess(response, "Welcome back!");
 
     } catch (err) {
-      if (!err?.response) {
-        setErrMsg('No Server Response');
-      } else if (err.response?.status === 400) {
-        setErrMsg('Missing Email or Password');
-      } else if (err.response?.status === 401) {
-        setErrMsg('Wrong email/password combination.');
-      } else {
-        setErrMsg('Login failed.');
-      }
-      errRef.current.focus();
+      setErrorMsg(getErrorMessage(err));
     }
   };
 
   return (
     <>
+      {errorMsg && <ErrorMessage message={errorMsg} />}
       <div style={styles.container}>
         <div style={styles.wrapper}>
-          <p
-            ref={errRef}
-            style={errMsg ? styles.errormsg : styles.offscreen}
-            aria-live="assertive"
-          >
-            {errMsg}
-          </p>
           <h1 style={styles.pageTitle}>Sign In</h1>
           <form onSubmit={handleSubmit}>
             <div style={styles.form}>
