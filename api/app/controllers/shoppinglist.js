@@ -20,7 +20,7 @@ exports.getOneById = async (req, res) => {
     console.log(list);
     if (!list) {
         // return a 404 not found code
-        res.sendStatus(404);
+        res.status(404).send({ error: 'List not found.' });
         return;
     }
     // if the list is found send it back
@@ -34,15 +34,15 @@ exports.createShoppinglist = async (req, res) => {
     // create the item and save the new id
     const id = await ShoppingList.create({ title, userId: req.user.id });
     console.log(`created new list with id ${id}`)
-    
+
     res.json({ id })
 }
 
 // update a list title
 exports.updateShoppinglist = async (req, res) => {
-    
-    let list = await ShoppingList.update( req.body, {
-        where: { id: req.params.id}
+
+    let list = await ShoppingList.update(req.body, {
+        where: { id: req.params.id }
     })
     res.json(list)
 }

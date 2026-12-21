@@ -3,7 +3,8 @@ import { Link } from 'react-router-dom';
 import { NavDropdown } from 'react-bootstrap';
 import Button from 'react-bootstrap/Button'
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
-import axiosWithToken from '../API'
+import axiosWithToken from '../API';
+import getErrorMessage from '../utils/getErrorMessage';
 
 const styles = {
   toggler: {
@@ -29,9 +30,7 @@ function ListMenu({ shoppingListId }) {
         })
         navigate('/', { replace: true, state: { message: 'List deleted' } })
       } catch (err) {
-        console.log(err)
-        const text = err.response?.data?.error || 'Something went wrong. Please try again.';
-        navigate(location.pathname, { replace: true, state: { message: text } })
+        navigate(location.pathname, { replace: true, state: { message: getErrorMessage(err) } });
       }
     } else {
       return;

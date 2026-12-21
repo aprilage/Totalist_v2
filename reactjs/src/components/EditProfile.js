@@ -1,10 +1,12 @@
-import React from 'react';
+import React, { useState } from 'react';
 import Container from 'react-bootstrap/esm/Container';
 import Form from 'react-bootstrap/Form';
 import Button from 'react-bootstrap/esm/Button';
-import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import axiosWithToken from '../API';
 import useAuth from '../hooks/useAuth';
+import getErrorMessage from '../utils/getErrorMessage';
+import ErrorMessage from './ErrorMessage';
 
 const styles = {
   header: {
@@ -23,9 +25,8 @@ function EditProfile() {
   const {
     auth: { user },
   } = useAuth();
-
+  const [errorMsg, setErrorMsg] = useState('');
   const navigate = useNavigate();
-  const location = useLocation();
   async function handleFormSubmit(e) {
     e.preventDefault();
 
@@ -42,13 +43,13 @@ function EditProfile() {
       })
       navigate(`/profile`, { replace: true, state: { message: "Profile updated." } });
     } catch (err) {
-      const text = err.response?.data?.error || 'Something went wrong. Please try again.';
-      navigate(location.pathname, { replace: true, state: { message: text } });
+      setErrorMsg(getErrorMessage(err));
     }
   }
 
   return (
     <>
+      {errorMsg && <ErrorMessage message={errorMsg} />}
       <Container>
         <header style={styles.header}>
           <h2 style={styles.title}>Edit Profile</h2>
