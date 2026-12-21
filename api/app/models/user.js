@@ -18,7 +18,7 @@ module.exports = (sequelize, DataTypes) => {
     lastName: DataTypes.STRING,
     email: {
       type: DataTypes.STRING,
-      unique: { args: true, msg: 'Email is already in use' },
+      unique: { args: true, msg: 'Email is already in use.' },
       allowNull: { args: false, msg: 'Email is required' },
       validate: {
         isEmail: { args: true, msg: 'Email is not correct format' },

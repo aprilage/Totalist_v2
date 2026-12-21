@@ -51,12 +51,12 @@ exports.loginUser = async (req, res) => {
       },
     });
     if (!user) {
-      return res.status(401).send({ error: 'Unauthorized' });
+      return res.status(401).send({ error: 'Wrong email or password.' });
     }
 
     const match = await bcrypt.compare(password, user.password);
     if (!match) {
-      return res.status(401).send({ error: 'Unauthorized' });
+      return res.status(401).send({ error: 'Wrong email or password.' });
     }
     const token = jwt.sign({ id: user.id }, process.env.SECRET);
     res.json({
