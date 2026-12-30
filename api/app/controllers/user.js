@@ -2,22 +2,13 @@
 const { User, ShoppingList, Item } = require('../models');
 const { ValidationError } = require('sequelize');
 
-exports.getUsers = async (req, res) => {
-  // run the find all function on the model
-  const users = await User.findAll({
-    include: [{ model: ShoppingList, include: [Item] }],
-  });
-  res.json(users);
-};
-
-
 exports.getOneById = async (req, res) => {
-  const { id } = req.user;
+  const { id } = req.params;
   const user = await User.findByPk(id, {
+    attributes: { exclude: ['password'] },
     include: [{ model: ShoppingList, include: [Item] }],
   });
   if (!user) {
-    // return a not found code
     res.status(404).send({ error: 'User not found.' });
     return;
   }
@@ -25,24 +16,13 @@ exports.getOneById = async (req, res) => {
   res.json(user);
 };
 
-// create new user
-exports.createUser = async (req, res) => {
-  // get the user info from the request body
-  const { firstName, lastName, email, password } = req.body;
-  // create the user object and save the new id
-  const id = await User.create({ firstName, lastName, email, password });
-  res.json({ id });
-};
-
-// update user info
 exports.updateUser = async (req, res) => {
   // get the user id from params
   const { id } = req.params;
 
   try {
-    const updateUser = await User.update(req.body, {
-      where: { id },
-    });
+    const { firstName, lastName, email } = req.body;
+    const updateUser = await User.update({ firstName, lastName, email }, { where: { id } });
     res.json(updateUser);
   } catch (error) {
     // user error
@@ -57,12 +37,9 @@ exports.updateUser = async (req, res) => {
 
 // delete user account
 exports.removeUser = async (req, res) => {
-  // get the id from the route
   const { id } = req.params;
   // destroy user
   await User.destroy({ where: { id } });
   // send a good status
   res.sendStatus(200);
 };
-
-// 62ef5da3-0f57-49c8-a93b-aad28ff95c6e

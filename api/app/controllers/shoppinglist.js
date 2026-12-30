@@ -2,22 +2,21 @@
 const { ShoppingList, Item } = require('../models');
 
 exports.getAll = async (req, res) => {
-    // run the find all function on the model
     const userId = req.user.id;
-    const shoppinglists = await ShoppingList.findAll({
+    const listCollection = await ShoppingList.findAll({
+        where: { userId },
         include: Item
     });
-    const listCollection = shoppinglists.filter(list => list.userId === userId);
     res.json(listCollection)
 };
 
 
 exports.getOneById = async (req, res) => {
     const { id } = req.params;
-    const list = await ShoppingList.findByPk(id, {
+    const list = await ShoppingList.findOne({
+        where: { id, userId: req.user.id },
         include: Item
     });
-    console.log(list);
     if (!list) {
         // return a 404 not found code
         res.status(404).send({ error: 'List not found.' });
@@ -33,26 +32,27 @@ exports.createShoppinglist = async (req, res) => {
     const { title } = req.body;
     // create the item and save the new id
     const id = await ShoppingList.create({ title, userId: req.user.id });
-    console.log(`created new list with id ${id}`)
-
     res.json({ id })
 }
 
 // update a list title
 exports.updateShoppinglist = async (req, res) => {
-
-    let list = await ShoppingList.update(req.body, {
-        where: { id: req.params.id }
-    })
-    res.json(list)
+    const { id } = req.params;
+    const { title } = req.body;
+    const [updatedCount] = await ShoppingList.update({ title }, { where: { id, userId: req.user.id } });
+    if (updatedCount === 0) {
+        return res.status(404).send({ error: 'List not found.' });
+    }
+    res.sendStatus(200);
 }
 
 // delete list
 exports.deleteShoppinglist = async (req, res) => {
     // get the id from params
     const { id } = req.params;
-    debugger
-    console.log(id)
-    await ShoppingList.destroy({ where: { id } });
-    res.sendStatus(200)
+    const deletedCount = await ShoppingList.destroy({ where: { id, userId: req.user.id } });
+    if (deletedCount === 0) {
+        return res.status(404).send({ error: 'List not found.' });
+    }
+    res.sendStatus(200);
 }
