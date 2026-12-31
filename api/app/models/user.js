@@ -26,7 +26,8 @@ module.exports = (sequelize, DataTypes) => {
     },
     password: {
       type: DataTypes.STRING,
-      allowNull: { args: false, msg: 'Password is required' }
+      allowNull: { args: false, msg: 'Password is required' },
+      validate: { notEmpty: { args: true, msg: 'Password cannot be left blank.' } }
     },
     id: {
       defaultValue: DataTypes.UUIDV4,

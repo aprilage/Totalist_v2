@@ -91,19 +91,6 @@ function Profile() {
             defaultValue={currentUser.email}
           />
         </Form.Group>
-        <Form.Group className="mb-3" controlId="password">
-          <Form.Label>Password</Form.Label>
-          <Form.Control
-            type="password"
-            placeholder="*******"
-            readOnly
-            defaultValue={currentUser.password}
-          />
-          <Form.Text id="passwordHelpBlock" muted>
-            Your password must be 8-20 characters long, contain letters and
-            numbers, and must not contain spaces, special characters, or emoji.
-          </Form.Text>
-        </Form.Group>
       </Form>
       <Button variant="link" onClick={handleSignOut}>
         Sign Out

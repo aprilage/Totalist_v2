@@ -2,8 +2,6 @@
 const router = require('express').Router();
 //import the list item controller
 const itemCtrl = require('../controllers/item');
-// GET /items?lists_id=___
-router.get('/', itemCtrl.getListItems);
 // GET /item/:id
 router.get('/:id', itemCtrl.getOneById);
 // POST /item

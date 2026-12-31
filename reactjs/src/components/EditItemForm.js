@@ -9,7 +9,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import axiosWithToken from '../API';
 
 const styles = {
-  
+
   cost: {
     maxWidth: '10rem',
   },
@@ -46,32 +46,35 @@ function EditItemForm() {
     fetchItem();
   }, [params]);
 
-  function onFormSubmit(e) {
+  async function onFormSubmit(e) {
     e.preventDefault();
 
     let formValues = new FormData(e.target);
-    axiosWithToken(`/items/${params.id}`, {
-      method: 'PUT',
-      data: {
-        name: formValues.get('name'),
-        costPerItem: formValues.get('costPerItem'),
-        quantity: formValues.get('quantity'),
-        store: formValues.get('store')
-      },
-      headers: {
-        'Content-Type': 'application/json',
-      },
-    });
-    navigate(`/shoppinglists/${item.shoppingListId}`, {replace: false})
+    try {
+      await axiosWithToken(`/items/${params.id}`, {
+        method: 'PUT',
+        data: {
+          name: formValues.get('name'),
+          costPerItem: formValues.get('costPerItem'),
+          quantity: formValues.get('quantity'),
+          store: formValues.get('store')
+        },
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      });
+      navigate(`/shoppinglists/${item.shoppingListId}`, { replace: false })
+    } catch (err) {
+      console.log(err);
+    }
   }
 
-  function handleDeleteItem(e) {
-    
+  async function handleDeleteItem(e) {
     if (window.confirm('Are you sure you want to delete this item?')) {
       try {
-        axiosWithToken.delete(`/items/${params.id}`)
-        navigate(`/shoppinglists/${item.shoppingListId}`, {replace: true})
-      } catch(err) {
+        await axiosWithToken.delete(`/items/${params.id}`)
+        navigate(`/shoppinglists/${item.shoppingListId}`, { replace: true })
+      } catch (err) {
         console.log(err);
       }
     } else {
@@ -117,7 +120,7 @@ function EditItemForm() {
             <FloatingLabel
               controlId="itemCost"
               label="Item cost"
-              
+
             >
               <FormControl
                 style={styles.cost}
