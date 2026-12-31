@@ -1,9 +1,8 @@
-// load in the models
 const { User, ShoppingList, Item } = require('../models');
 const { ValidationError } = require('sequelize');
 
 exports.getOneById = async (req, res) => {
-  const { id } = req.params;
+  const { id } = req.user;
   const user = await User.findByPk(id, {
     attributes: { exclude: ['password'] },
     include: [{ model: ShoppingList, include: [Item] }],
@@ -17,8 +16,7 @@ exports.getOneById = async (req, res) => {
 };
 
 exports.updateUser = async (req, res) => {
-  // get the user id from params
-  const { id } = req.params;
+  const { id } = req.user;
 
   try {
     const { firstName, lastName, email } = req.body;
@@ -37,7 +35,7 @@ exports.updateUser = async (req, res) => {
 
 // delete user account
 exports.removeUser = async (req, res) => {
-  const { id } = req.params;
+  const { id } = req.user;
   // destroy user
   await User.destroy({ where: { id } });
   // send a good status
