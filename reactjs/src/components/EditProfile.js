@@ -24,22 +24,28 @@ const styles = {
 function EditProfile() {
   const {
     auth: { user },
+    setAuth
   } = useAuth();
   const [errorMsg, setErrorMsg] = useState('');
   const navigate = useNavigate();
+
   async function handleFormSubmit(e) {
     e.preventDefault();
 
     let formValues = new FormData(e.target);
+    const changes = {
+      firstName: formValues.get('firstName'),
+      lastName: formValues.get('lastName'),
+      email: formValues.get('email'),
+    }
     try {
       await axiosWithToken(`/users/${user.id}`, {
         method: 'PUT',
-        data: {
-          firstName: formValues.get('firstName'),
-          lastName: formValues.get('lastName'),
-          email: formValues.get('email'),
-        }
-      })
+        data: changes
+      });
+      const updatedUser = { ...user, ...changes };
+      localStorage.setItem('user', JSON.stringify(updatedUser));
+      setAuth((prev) => ({ ...prev, user: updatedUser }));
       navigate(`/profile`, { replace: true, state: { message: "Profile updated." } });
     } catch (err) {
       setErrorMsg(getErrorMessage(err));
