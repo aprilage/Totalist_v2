@@ -39,7 +39,7 @@ function NewItemModal({ shoppingListId, getNewItem }) {
 
   async function handleSubmit(e) {
     e.preventDefault();
-    
+
     try {
       const response = await axiosWithToken('/items', {
         method: 'POST',
@@ -49,15 +49,17 @@ function NewItemModal({ shoppingListId, getNewItem }) {
           isComplete: false,
           shoppingListId,
         },
-        
+
       });
-      navigate(`/shoppinglists/${shoppingListId}`, {replace: false});
+      navigate(`/shoppinglists/${shoppingListId}`, { replace: false });
       getNewItem(response);
-      
+      setName('');
+      setCostPerItem(0);
+
     } catch (err) {
       console.log(err);
     }
-    
+
   }
 
   return (
@@ -80,7 +82,7 @@ function NewItemModal({ shoppingListId, getNewItem }) {
             >
               <Form.Control
                 type="text"
-                placehodler="item name"
+                placeholder="item name"
                 onChange={(e) => setName(e.target.value)}
                 value={name}
               />
