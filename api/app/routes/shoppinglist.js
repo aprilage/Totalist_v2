@@ -2,16 +2,17 @@
 const router = require('express').Router();
 // import the list controller
 const shoppinglistCtrl = require('../controllers/shoppinglist');
+const asyncHandler = require('../middlewares/asyncHandler');
 // GET /shoppinglists route
-router.get('/', shoppinglistCtrl.getAll);
+router.get('/', asyncHandler(shoppinglistCtrl.getAll));
 // GET /list/:id
-router.get('/:id', shoppinglistCtrl.getOneById);
+router.get('/:id', asyncHandler(shoppinglistCtrl.getOneById));
 // GET users lists
 // router.get('/:id/lists', shoppinglistCtrl.getListCollection)
 // POST /lists
-router.post('/', shoppinglistCtrl.createShoppinglist);
-router.put('/:id', shoppinglistCtrl.updateShoppinglist)
-router.delete('/:id', shoppinglistCtrl.deleteShoppinglist)
+router.post('/', asyncHandler(shoppinglistCtrl.createShoppinglist));
+router.put('/:id', asyncHandler(shoppinglistCtrl.updateShoppinglist));
+router.delete('/:id', asyncHandler(shoppinglistCtrl.deleteShoppinglist))
 
 // export the route from this file
 module.exports = router;

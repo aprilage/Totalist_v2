@@ -1,12 +1,11 @@
-// import express router
 const router = require('express').Router();
-// import the user controller
 const userCtrl = require('../controllers/user');
+const asyncHandler = require('../middlewares/asyncHandler');
 // GET /user/:id
-router.get('/:id', userCtrl.getOneById);
+router.get('/:id', asyncHandler(userCtrl.getOneById));
 // PUT /user/:id
-router.put('/:id', userCtrl.updateUser);
+router.put('/:id', asyncHandler(userCtrl.updateUser));
 // DELETE /user/:id
-router.delete('/:id', userCtrl.removeUser);
+router.delete('/:id', asyncHandler(userCtrl.removeUser));
 // export the routes from this file
 module.exports = router;

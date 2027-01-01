@@ -27,9 +27,7 @@ exports.updateUser = async (req, res) => {
     if (error instanceof ValidationError) {
       return res.status(422).send({ error: error.errors[0].message });
     }
-    // server error
-    console.error(error);
-    return res.status(500).send({ error: 'Something went wrong. Please try again later.' });
+    throw error;
   }
 };
 
