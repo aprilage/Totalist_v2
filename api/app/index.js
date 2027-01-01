@@ -1,6 +1,4 @@
-// load in the imports
 const express = require('express');
-const logErrors = require('debug')('API:error');
 const log = require('debug')('API: App Logging');
 const path = require('path');
 const morganDebug = require('morgan-debug');
@@ -12,8 +10,9 @@ const requireAuth = require('./middlewares/requireAuth');
 const protectedRoutes = require('./routes/protectedRoutes')
 const authRoutes = require('./routes/authRoutes');
 const app = express();
+const { ConnectionError } = require('sequelize');
 try {
-    // checks to see if the content-type is json and parses it into req.body
+  // checks to see if the content-type is json and parses it into req.body
   app.use(express.json());
 
   // log all request made to the server
@@ -45,13 +44,15 @@ try {
   // Four params indicate an error handler
   // eslint-disable-next-line no-unused-vars
   app.use((err, req, res, next) => {
-    logErrors('ERROR FOUND: ', err);
-    res.sendStatus(500);
+    if (err instanceof ConnectionError) {
+      console.error(err.message)
+      return res.status(503).send({ error: 'Service unavailable.' });
+    }
+    console.error('ERROR FOUND: ', err);
+    return res.status(500).send({ error: 'Something went wrong.' });
   });
 } catch (err) {
-  console.log(err)
+  console.error(err)
 }
 
-
-// export the app
 module.exports = app;

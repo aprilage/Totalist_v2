@@ -1,14 +1,13 @@
-// import express router
 const router = require('express').Router();
-//import the list item controller
 const itemCtrl = require('../controllers/item');
+const asyncHandler = require('../middlewares/asyncHandler');
 // GET /item/:id
-router.get('/:id', itemCtrl.getOneById);
+router.get('/:id', asyncHandler(itemCtrl.getOneById));
 // POST /item
-router.post('/', itemCtrl.createItem);
+router.post('/', asyncHandler(itemCtrl.createItem));
 // PUT /item/:id
-router.put('/:id', itemCtrl.updateItem);
+router.put('/:id', asyncHandler(itemCtrl.updateItem));
 // DELETE /item/:id
-router.delete('/:id', itemCtrl.removeItem);
+router.delete('/:id', asyncHandler(itemCtrl.removeItem));
 // export the route from this file
 module.exports = router;
